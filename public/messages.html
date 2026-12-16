@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Messages — CampusSwap</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css?v=11">
+</head>
+<body data-page="messages">
+  <header class="hero-header browse-header">
+    <nav class="topbar" aria-label="Primary navigation">
+      <div class="topbar-inner">
+        <a class="brand" href="/">
+          <span class="brand-badge" aria-hidden="true">⇄</span>
+          <span class="brand-name">CampusSwap</span>
+        </a>
+
+        <div class="nav-links">
+          <a href="/browse">Browse</a>
+          <a href="/wishlist">Wishlist</a>
+          <a href="/messages" class="nav-active" aria-current="page">Messages</a>
+          <a href="/profile">Profile</a>
+          <a href="/admin" id="admin-nav-link" hidden>Admin</a>
+          <a href="/#how-it-works">How it works</a>
+          <a href="/#safety">Safety</a>
+        </div>
+
+        <div class="nav-actions">
+          <a href="/notifications" class="icon-btn" id="notif-nav-link" title="Notifications" aria-label="Notifications">
+            <span aria-hidden="true">🔔</span>
+            <span class="badge-count" id="notif-badge" hidden>0</span>
+          </a>
+          <a href="/messages" class="icon-btn" id="messages-nav-link" title="Messages" aria-label="Messages" aria-current="page">
+            <span aria-hidden="true">💬</span>
+            <span class="badge-count" id="unread-badge" hidden>0</span>
+          </a>
+          <button type="button" class="icon-btn" id="theme-toggle" title="Toggle dark mode" aria-label="Toggle dark mode">
+            <span aria-hidden="true">◐</span>
+          </button>
+          <button type="button" class="btn-outline-light" id="signin-btn">Sign in</button>
+          <div class="user-pill" id="user-pill" hidden>
+            <a href="/profile" class="user-pill-link">
+              <span class="user-pill-avatar" id="user-avatar">S</span>
+              <span class="user-pill-name" id="user-name">Student</span>
+            </a>
+            <button type="button" class="signout-link" id="signout-btn">Sign out</button>
+          </div>
+          <a href="/browse" class="btn-sun browse-cta-link">Browse items</a>
+        </div>
+      </div>
+    </nav>
+
+    <div class="messages-banner-inner">
+      <h1>Messages</h1>
+      <p>Private chats between you and other verified students on campus.</p>
+    </div>
+  </header>
+
+  <main class="messages-main">
+    <section id="messages-signin-gate" class="messages-gate" hidden>
+      <div class="gate-card">
+        <h2>Sign in to view your messages</h2>
+        <p>Private buyer-seller chats are only available to signed-in @jainuniversity.ac.in students.</p>
+        <div class="modal-actions" style="justify-content:center">
+          <button type="button" class="btn-sun" id="gate-signin-btn">Sign in with college email</button>
+          <a href="/browse" class="btn-outline browse-page-link">Back to Browse</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="messages-shell" class="chat-shell" hidden>
+      <aside class="chat-list-pane" id="chat-list-pane" aria-label="Conversations">
+        <div class="chat-list-head">
+          <h2>Conversations</h2>
+          <span class="listing-count" id="thread-count">0 chats</span>
+        </div>
+        <div id="thread-list" class="thread-list"></div>
+      </aside>
+
+      <div class="chat-room-pane" id="chat-room-pane">
+        <div id="chat-empty-state" class="chat-empty-state">
+          <p><strong>Select a conversation</strong></p>
+          <p>Pick a chat on the left, or tap <strong>Message Seller</strong> on any listing in <a href="/browse">Browse</a>.</p>
+        </div>
+
+        <div id="chat-active-view" class="chat-active-view" hidden>
+          <div class="chat-room-head">
+            <button type="button" class="btn-ghost chat-back-btn" id="chat-back-btn">← Chats</button>
+            <div class="chat-other-user">
+              <span class="seller-avatar" id="chat-other-avatar">S</span>
+              <div>
+                <strong id="chat-other-name">Student</strong>
+                <small id="chat-other-role">Verified student</small>
+              </div>
+            </div>
+            <a href="/browse" class="chat-item-chip" id="chat-listing-link">
+              <img id="chat-listing-img" src="/images/grewal-book.svg" alt="">
+              <div>
+                <strong id="chat-listing-title">Item title</strong>
+                <span id="chat-listing-meta">₹0 · Pickup</span>
+              </div>
+            </a>
+          </div>
+
+          <div class="chat-messages" id="chat-messages" aria-live="polite"></div>
+
+          <div class="chat-quick-row" id="chat-quick-row">
+            <button type="button" class="quick-msg-chip" data-draft="Hi! Is this still available?">Is this still available?</button>
+            <button type="button" class="quick-msg-chip" data-draft="Can we meet at the pickup spot today?">Meet at pickup spot?</button>
+          </div>
+
+          <form id="chat-send-form" class="chat-compose">
+            <input
+              id="chat-input"
+              type="text"
+              maxlength="1000"
+              placeholder="Write a message..."
+              aria-label="Write a message"
+              required
+              autocomplete="off"
+            >
+            <button type="submit" class="btn-sun" id="chat-send-btn">Send</button>
+          </form>
+          <p class="auth-error" id="chat-send-error" role="alert" hidden></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">⇄</span>
+        <strong>CampusSwap</strong>
+      </div>
+      <p>Built with Node.js, Express, SQLite, HTML, CSS and JavaScript.</p>
+    </div>
+  </footer>
+
+  <!-- College email sign-in modal -->
+  <dialog id="auth-dialog" aria-labelledby="auth-title">
+    <div class="modal-head">
+      <h2 id="auth-title">Sign in</h2>
+      <button type="button" class="icon-close" id="close-auth-modal" aria-label="Close">✕</button>
+    </div>
+
+    <div class="auth-modal-body">
+      <form id="auth-request-form" class="list-form">
+        <p class="auth-note">
+          CampusSwap is for students only. Use your <strong>@jainuniversity.ac.in</strong> email.
+          Personal Gmail, Outlook or Yahoo addresses won't work.
+        </p>
+        <label>Your name
+          <input name="name" id="auth-name" type="text" placeholder="e.g. Naina Sharma" required maxlength="60">
+        </label>
+        <label>College email
+          <input name="email" id="auth-email" type="email" placeholder="you@jainuniversity.ac.in" required autocomplete="email">
+        </label>
+        <p class="auth-error" id="auth-request-error" role="alert" hidden></p>
+        <button type="submit" class="btn-sun" id="auth-request-submit">Send 6-digit code</button>
+      </form>
+
+      <form id="auth-verify-form" class="list-form" hidden>
+        <div class="auth-dev-banner" id="auth-dev-banner" hidden>
+          <strong>Development mode (no email sent):</strong> Email credentials are not configured yet, so no email was sent. Look at your <strong>server terminal</strong> to read the 6-digit OTP.
+        </div>
+        <p class="auth-note" id="auth-verify-note">
+          Enter the 6-digit OTP for <strong id="auth-target-email"></strong>. It is valid for 10 minutes.
+        </p>
+        <label>6-digit code
+          <input name="code" id="auth-code" type="text" inputmode="numeric" pattern="\d{6}" maxlength="6" placeholder="123456" required autocomplete="one-time-code">
+        </label>
+        <p class="auth-error" id="auth-verify-error" role="alert" hidden></p>
+        <button type="submit" class="btn-sun" id="auth-verify-submit">Verify and sign in</button>
+        <button type="button" class="btn-outline" id="auth-back-btn">Use a different email</button>
+      </form>
+    </div>
+  </dialog>
+
+  <script src="/messages.js?v=11"></script>
+</body>
+</html>

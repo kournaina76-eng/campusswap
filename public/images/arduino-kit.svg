@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
+  <rect width="320" height="200" fill="#ffe5d1"/>
+  <rect x="86" y="46" width="148" height="108" rx="10" fill="#2a3fe0" stroke="#101636" stroke-width="4"/>
+  <rect x="74" y="64" width="20" height="28" rx="3" fill="#cbd5e1" stroke="#101636" stroke-width="3"/>
+  <rect x="134" y="84" width="56" height="32" rx="4" fill="#101636"/>
+  <circle cx="208" cy="100" r="10" fill="#ffe04a" stroke="#101636" stroke-width="2.5"/>
+  <rect x="108" y="54" width="102" height="12" rx="2" fill="#ffe04a" stroke="#101636" stroke-width="2"/>
+  <rect x="108" y="134" width="102" height="12" rx="2" fill="#ffffff" stroke="#101636" stroke-width="2"/>
+  <text x="162" y="104" font-family="monospace" font-size="10" font-weight="700" text-anchor="middle" fill="#ffffff">UNO R3</text>
+</svg>

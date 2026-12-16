@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>CampusSwap — Student-to-Student Exchange for Academic Materials</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css?v=11">
+</head>
+<body>
+  <header class="hero-header">
+    <nav class="topbar" aria-label="Primary navigation">
+      <div class="topbar-inner">
+        <a class="brand" href="/">
+          <span class="brand-badge" aria-hidden="true">⇄</span>
+          <span class="brand-name">CampusSwap</span>
+        </a>
+
+        <div class="nav-links">
+          <a href="/browse">Browse</a>
+          <a href="/wishlist">Wishlist</a>
+          <a href="/messages">Messages</a>
+          <a href="/profile">Profile</a>
+          <a href="/admin" id="admin-nav-link" hidden>Admin</a>
+          <a href="#how-it-works">How it works</a>
+          <a href="#safety">Safety</a>
+        </div>
+
+        <div class="nav-actions">
+          <a href="/notifications" class="icon-btn" id="notif-nav-link" title="Notifications" aria-label="Notifications">
+            <span aria-hidden="true">🔔</span>
+            <span class="badge-count" id="notif-badge" hidden>0</span>
+          </a>
+          <a href="/messages" class="icon-btn" id="messages-nav-link" title="Messages" aria-label="Messages">
+            <span aria-hidden="true">💬</span>
+            <span class="badge-count" id="unread-badge" hidden>0</span>
+          </a>
+          <button type="button" class="icon-btn" id="fav-toggle" aria-pressed="false" title="Show saved items" aria-label="Saved items">
+            <span aria-hidden="true">♡</span>
+            <span class="badge-count" id="saved-count" hidden>0</span>
+          </button>
+          <button type="button" class="icon-btn" id="theme-toggle" title="Toggle dark mode" aria-label="Toggle dark mode">
+            <span aria-hidden="true">◐</span>
+          </button>
+          <button type="button" class="btn-outline-light" id="signin-btn">Sign in</button>
+          <div class="user-pill" id="user-pill" hidden>
+            <a href="/profile" class="user-pill-link">
+              <span class="user-pill-avatar" id="user-avatar">S</span>
+              <span class="user-pill-name" id="user-name">Student</span>
+            </a>
+            <button type="button" class="signout-link" id="signout-btn">Sign out</button>
+          </div>
+          <button type="button" class="btn-sun" id="open-list-modal">+ List an item</button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <h1>Swap the stuff your course <mark>already made</mark></h1>
+        <p class="hero-sub">
+          A marketplace only for students on your campus. Pick up last year's textbooks, notes,
+          calculators and lab gear from seniors, and pass yours on when you're done.
+        </p>
+
+        <form class="hero-search" id="hero-search-form" role="search">
+          <select id="hero-cat" aria-label="Category">
+            <option value="">All categories</option>
+          </select>
+          <input
+            id="hero-q"
+            type="search"
+            placeholder='Try "Grewal", "fx-991" or a course code'
+            aria-label="Search items"
+          >
+          <button type="submit" class="btn-sun">Search</button>
+        </form>
+
+        <div class="popular-row">
+          <span class="popular-label">Popular:</span>
+          <button type="button" class="pop-chip" data-pop="Grewal">Grewal</button>
+          <button type="button" class="pop-chip" data-pop="fx-991">fx-991</button>
+          <button type="button" class="pop-chip" data-pop="Lab coat">Lab coat</button>
+          <button type="button" class="pop-chip" data-pop="Arduino">Arduino</button>
+        </div>
+
+        <ul class="trust-row">
+          <li>✓ College email required</li>
+          <li>✓ Zero fees</li>
+          <li>✓ Hand over on campus</li>
+        </ul>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <svg class="hero-arc" viewBox="0 0 180 80" fill="none">
+          <path d="M16 26 C70 -6, 130 6, 162 46" stroke="rgba(255,255,255,0.6)" stroke-width="2" stroke-dasharray="4 5"/>
+          <path d="M155 44 L163 48 L164 39" stroke="rgba(255,255,255,0.6)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+
+        <div class="showcase-card showcase-book">
+          <span class="pin-dot"></span>
+          <div class="showcase-art book-art">
+            <div class="mini-book">
+              <span class="mini-book-stripe"></span>
+              <span class="mini-book-title">Grewal</span>
+            </div>
+          </div>
+          <div class="showcase-meta">
+            <strong>Engineering Mathematics</strong>
+            <span class="price-pill">₹350</span>
+          </div>
+        </div>
+
+        <div class="showcase-card showcase-calc">
+          <span class="pin-dot"></span>
+          <div class="showcase-art calc-art">
+            <div class="mini-calc">
+              <div class="mini-screen">274</div>
+              <div class="mini-keys">
+                <span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+          </div>
+          <div class="showcase-meta">
+            <strong>Casio fx-991ES Plus</strong>
+            <span class="price-pill">₹650</span>
+          </div>
+        </div>
+
+        <div class="showcase-chat">
+          <span class="avatar-dot">D</span>
+          <div>
+            <small>Diya R., 2 min ago</small>
+            <p>Swap my fx-991 for your Grewal? Library at 4?</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ticker-strip" aria-label="Recent campus activity">
+      <div class="ticker-track">
+        <span><mark>₹650</mark> <strong>Casio fx-991ES Plus scientific calculator</strong> Block A lobby</span>
+        <span><mark>₹180</mark> <strong>Physics lab coat</strong> Girls hostel gate</span>
+        <span><mark>Free</mark> <strong>C programming notes</strong> Block C canteen</span>
+        <span><mark>₹350</mark> <strong>Engineering Mathematics, Grewal</strong> Main library</span>
+        <span><mark>Swap</mark> <strong>Engineering drafter &amp; set</strong> Workshop shed</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="browse-section" id="browse">
+      <div class="browse-layout">
+        <aside class="filters-panel" id="filters-panel" aria-label="Filter listings">
+          <div class="filters-mobile-head">
+            <strong>Filters</strong>
+            <button type="button" class="btn-ghost" id="close-filters">Done</button>
+          </div>
+
+          <div class="filter-group">
+            <h3>Deal type</h3>
+            <div class="chip-group" id="filter-deal">
+              <button type="button" class="filter-chip" data-deal="Sell">For sale</button>
+              <button type="button" class="filter-chip" data-deal="Swap">Swap</button>
+              <button type="button" class="filter-chip" data-deal="Free">Free</button>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <h3>Category</h3>
+            <div class="chip-group" id="filter-cat"></div>
+          </div>
+
+          <div class="filter-group">
+            <h3>Condition</h3>
+            <div class="chip-group" id="filter-cond">
+              <button type="button" class="filter-chip" data-cond="New">New</button>
+              <button type="button" class="filter-chip" data-cond="Like New">Like New</button>
+              <button type="button" class="filter-chip" data-cond="Good">Good</button>
+              <button type="button" class="filter-chip" data-cond="Fair">Fair</button>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <div class="range-head">
+              <h3>Max price</h3>
+              <span id="max-price-label">Any</span>
+            </div>
+            <input type="range" id="filter-price" min="100" max="1500" step="50" value="1500" aria-label="Maximum price">
+            <div class="range-scale">
+              <span>₹100</span>
+              <span>Any</span>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <h3>Pickup spot</h3>
+            <select id="filter-spot" aria-label="Pickup spot">
+              <option value="">Anywhere on campus</option>
+              <option value="Main library">Main library</option>
+              <option value="Block A lobby">Block A lobby</option>
+              <option value="Girls hostel gate">Girls hostel gate</option>
+              <option value="Block C canteen">Block C canteen</option>
+              <option value="Workshop shed">Workshop shed</option>
+            </select>
+          </div>
+
+          <button type="button" class="btn-clear" id="clear-filters">Clear all filters</button>
+        </aside>
+
+        <div class="listings-column">
+          <div class="listings-header">
+            <div>
+              <h2>Fresh on campus</h2>
+              <p>Newest listings from students on campus. Tap anything to see details.</p>
+            </div>
+            <div class="listings-controls">
+              <button type="button" class="btn-outline mobile-filter-btn" id="open-filters">Filters</button>
+              <span class="listing-count" id="listing-count">0 listings</span>
+              <select id="sort-by" aria-label="Sort listings">
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+                <option value="price-asc">Price: Lowest to Highest</option>
+                <option value="price-desc">Price: Highest to Lowest</option>
+              </select>
+              <a href="/browse" class="btn-outline browse-page-link">Full Browse page →</a>
+            </div>
+          </div>
+
+          <div class="active-filters-bar" id="active-filters-bar" hidden></div>
+          <div class="listings-grid" id="grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="info-section" id="how-it-works">
+      <div class="section-head">
+        <span class="eyebrow">How it works</span>
+        <h2>From a seller's shelf to a buyer's bag</h2>
+        <p>A complete exchange takes four steps, and nothing is paid until the two students meet.</p>
+      </div>
+
+      <div class="steps-grid">
+        <article class="step-card">
+          <span class="step-num">1</span>
+          <h3>Sign in with a college email</h3>
+          <p>Enter your name and college address. A 6-digit code proves you are a student—no strangers.</p>
+        </article>
+        <article class="step-card">
+          <span class="step-num">2</span>
+          <h3>List or find an item</h3>
+          <p>Sellers add a photo, category, condition, pickup spot and price (or swap or free).</p>
+        </article>
+        <article class="step-card">
+          <span class="step-num">3</span>
+          <h3>Chat and agree</h3>
+          <p>Message the seller or send an offer. Agree on a price, a time and a campus pickup spot.</p>
+        </article>
+        <article class="step-card">
+          <span class="step-num">4</span>
+          <h3>Meet, check, pay</h3>
+          <p>Meet on campus, check the item in person, then pay by UPI or cash with zero platform fees.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="info-section safety-section" id="safety">
+      <div class="safety-box">
+        <div>
+          <span class="eyebrow">Safety</span>
+          <h2>Campus handover rules</h2>
+          <p>Simple habits that keep every exchange safe for buyers and sellers.</p>
+        </div>
+        <ul class="safety-list">
+          <li>✓ Meet in busy, staffed campus spots (library, canteen, block lobbies)</li>
+          <li>✓ Check the item thoroughly before paying</li>
+          <li>✓ Pay in person by UPI or cash—never in advance</li>
+          <li>✓ Report anything suspicious or pirated</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">⇄</span>
+        <strong>CampusSwap</strong>
+      </div>
+      <p>Built with Node.js, Express, SQLite, HTML, CSS and JavaScript.</p>
+    </div>
+  </footer>
+
+  <!-- List an item modal (matching campusswap.html + PDF live preview) -->
+  <dialog id="list-dialog" aria-labelledby="list-dialog-title">
+    <div class="modal-head">
+      <h2 id="list-dialog-title">List an item</h2>
+      <button type="button" class="icon-close" id="close-list-modal" aria-label="Close">✕</button>
+    </div>
+    <div class="list-modal-body">
+      <form id="list-form" class="list-form">
+        <div class="auth-dev-banner" id="list-auth-banner" hidden>
+          <strong>Sign in required to publish:</strong> Please sign in with your <strong>@jainuniversity.ac.in</strong> email first.
+          <button type="button" class="btn-outline" id="list-signin-trigger" style="margin-top:8px;display:block">Sign in now</button>
+        </div>
+        <div class="photo-upload-box" id="photo-dropzone">
+          <label>Item photo (optional, max 3 MB)
+            <input type="file" id="item-pic" accept="image/jpeg,image/png,image/webp,image/*">
+          </label>
+          <button type="button" class="btn-ghost" id="clear-photo-btn" hidden>Remove photo</button>
+        </div>
+        <label>What are you listing?
+          <input name="title" placeholder="e.g. Data Structures Using C, Reema Thareja" required minlength="2" maxlength="80">
+        </label>
+        <div class="two-col">
+          <label>Deal type
+            <select name="deal" id="form-deal">
+              <option value="Sell">Sell</option>
+              <option value="Swap">Swap</option>
+              <option value="Free">Free</option>
+            </select>
+          </label>
+          <label>Condition
+            <select name="condition">
+              <option value="New">New</option>
+              <option value="Like New">Like New</option>
+              <option value="Good" selected>Good</option>
+              <option value="Fair">Fair</option>
+            </select>
+          </label>
+        </div>
+        <div class="two-col" id="price-fields">
+          <label>Your price (₹)
+            <input name="price" type="number" min="1" placeholder="380">
+          </label>
+          <label>Price when new (₹, optional)
+            <input name="originalPrice" type="number" min="0" placeholder="795">
+          </label>
+        </div>
+        <div class="two-col">
+          <label>Category
+            <select name="cat" id="form-cat"></select>
+          </label>
+          <label>Course code (optional)
+            <input name="code" placeholder="24CSE201" maxlength="20">
+          </label>
+        </div>
+        <label>Pickup location
+          <select name="spot" required>
+            <option value="Main library">Main library</option>
+            <option value="Block A lobby">Block A lobby</option>
+            <option value="Girls hostel gate">Girls hostel gate</option>
+            <option value="Block C canteen">Block C canteen</option>
+            <option value="Workshop shed">Workshop shed</option>
+          </select>
+        </label>
+        <label>Description
+          <textarea name="note" rows="2" maxlength="600" placeholder="Condition details, edition, or what you want in a swap"></textarea>
+        </label>
+        <p class="auth-error" id="list-form-error" role="alert" hidden></p>
+        <div class="modal-actions">
+          <button type="submit" class="btn-sun" id="list-submit-btn">Publish listing</button>
+          <button type="button" class="btn-outline" id="cancel-list-modal">Cancel</button>
+        </div>
+      </form>
+
+      <div class="live-preview-pane">
+        <span class="preview-label">Live preview, as buyers will see it</span>
+        <div id="live-preview-card"></div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Item details modal -->
+  <dialog id="detail-dialog" aria-labelledby="detail-title">
+    <div class="modal-head">
+      <h2 id="detail-title">Item details</h2>
+      <button type="button" class="icon-close" id="close-detail-modal" aria-label="Close">✕</button>
+    </div>
+    <div id="detail-body"></div>
+  </dialog>
+
+  <!-- College email sign-in modal (PDF Page 5) -->
+  <dialog id="auth-dialog" aria-labelledby="auth-title">
+    <div class="modal-head">
+      <h2 id="auth-title">Sign in</h2>
+      <button type="button" class="icon-close" id="close-auth-modal" aria-label="Close">✕</button>
+    </div>
+
+    <div class="auth-modal-body">
+      <form id="auth-request-form" class="list-form">
+        <p class="auth-note">
+          CampusSwap is for students only. Use your <strong>@jainuniversity.ac.in</strong> email.
+          Personal Gmail, Outlook or Yahoo addresses won't work.
+        </p>
+        <label>Your name
+          <input name="name" id="auth-name" type="text" placeholder="e.g. Naina Sharma" required maxlength="60">
+        </label>
+        <label>College email
+          <input name="email" id="auth-email" type="email" placeholder="you@jainuniversity.ac.in" required autocomplete="email">
+        </label>
+        <p class="auth-error" id="auth-request-error" role="alert" hidden></p>
+        <button type="submit" class="btn-sun" id="auth-request-submit">Send 6-digit code</button>
+      </form>
+
+      <form id="auth-verify-form" class="list-form" hidden>
+        <div class="auth-dev-banner" id="auth-dev-banner" hidden>
+          <strong>Development mode (no email sent):</strong> Email credentials are not configured yet, so no email was sent. Look at your <strong>server terminal</strong> to read the 6-digit OTP.
+        </div>
+        <p class="auth-note" id="auth-verify-note">
+          Enter the 6-digit OTP for <strong id="auth-target-email"></strong>. It is valid for 10 minutes.
+        </p>
+        <label>6-digit code
+          <input name="code" id="auth-code" type="text" inputmode="numeric" pattern="\d{6}" maxlength="6" placeholder="123456" required autocomplete="one-time-code">
+        </label>
+        <p class="auth-error" id="auth-verify-error" role="alert" hidden></p>
+        <button type="submit" class="btn-sun" id="auth-verify-submit">Verify and sign in</button>
+        <button type="button" class="btn-outline" id="auth-back-btn">Use a different email</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Info modal -->
+  <dialog id="info-dialog" aria-labelledby="info-title">
+    <div class="modal-head">
+      <h2 id="info-title">Notice</h2>
+      <button type="button" class="icon-close" id="close-info-modal" aria-label="Close">✕</button>
+    </div>
+    <div id="info-body" class="info-modal-body"></div>
+  </dialog>
+
+  <!-- Report modal -->
+  <dialog id="report-dialog" aria-labelledby="report-title">
+    <div class="modal-head">
+      <h2 id="report-title">Report listing</h2>
+      <button type="button" class="icon-close" id="close-report-modal" aria-label="Close">✕</button>
+    </div>
+    <form id="report-form" class="list-form" style="padding:18px">
+      <p class="auth-note" id="report-target-label">Report suspicious, pirated or unsafe content.</p>
+      <label>Reason
+        <select name="reason" id="report-reason" required>
+          <option value="Scam or advance payment request">Scam or advance payment request</option>
+          <option value="Pirated material or textbook PDF">Pirated material or textbook PDF</option>
+          <option value="Prohibited or unsafe item">Prohibited or unsafe item</option>
+          <option value="Harassment or spam">Harassment or spam</option>
+          <option value="Fake or misleading listing">Fake or misleading listing</option>
+          <option value="Other">Other</option>
+        </select>
+      </label>
+      <label>Details (optional)
+        <textarea name="details" id="report-details" rows="3" maxlength="400" placeholder="Share what happened so campus moderators can review it."></textarea>
+      </label>
+      <p class="auth-error" id="report-error" role="alert" hidden></p>
+      <div class="modal-actions">
+        <button type="submit" class="btn-danger" id="report-submit-btn">Submit report</button>
+        <button type="button" class="btn-outline" id="cancel-report-modal">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/app.js?v=11"></script>
+</body>
+</html>

@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Student Profile — CampusSwap</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css?v=11">
+</head>
+<body data-page="profile">
+  <header class="hero-header browse-header">
+    <nav class="topbar" aria-label="Primary navigation">
+      <div class="topbar-inner">
+        <a class="brand" href="/">
+          <span class="brand-badge" aria-hidden="true">⇄</span>
+          <span class="brand-name">CampusSwap</span>
+        </a>
+
+        <div class="nav-links">
+          <a href="/browse">Browse</a>
+          <a href="/wishlist">Wishlist</a>
+          <a href="/messages">Messages</a>
+          <a href="/profile" class="nav-active" aria-current="page">Profile</a>
+          <a href="/admin" id="admin-nav-link" hidden>Admin</a>
+          <a href="/#how-it-works">How it works</a>
+          <a href="/#safety">Safety</a>
+        </div>
+
+        <div class="nav-actions">
+          <a href="/notifications" class="icon-btn" id="notif-nav-link" title="Notifications" aria-label="Notifications">
+            <span aria-hidden="true">🔔</span>
+            <span class="badge-count" id="notif-badge" hidden>0</span>
+          </a>
+          <a href="/messages" class="icon-btn" id="messages-nav-link" title="Messages" aria-label="Messages">
+            <span aria-hidden="true">💬</span>
+            <span class="badge-count" id="unread-badge" hidden>0</span>
+          </a>
+          <button type="button" class="icon-btn" id="theme-toggle" title="Toggle dark mode" aria-label="Toggle dark mode">
+            <span aria-hidden="true">◐</span>
+          </button>
+          <button type="button" class="btn-outline-light" id="signin-btn">Sign in</button>
+          <div class="user-pill" id="user-pill" hidden>
+            <a href="/profile" class="user-pill-link">
+              <span class="user-pill-avatar" id="user-avatar">S</span>
+              <span class="user-pill-name" id="user-name">Student</span>
+            </a>
+            <button type="button" class="signout-link" id="signout-btn">Sign out</button>
+          </div>
+          <a href="/browse" class="btn-sun browse-cta-link">Browse items</a>
+        </div>
+      </div>
+    </nav>
+
+    <div class="messages-banner-inner">
+      <h1 id="profile-banner-title">Student Profile</h1>
+      <p id="profile-banner-sub">Verified campus identity, course info and active listings.</p>
+    </div>
+  </header>
+
+  <main class="profile-main">
+    <section id="profile-signin-gate" class="messages-gate" hidden>
+      <div class="gate-card">
+        <h2>Sign in to view your profile</h2>
+        <p>Sign in with your <strong>@jainuniversity.ac.in</strong> email to customize your bio, course, and profile picture.</p>
+        <div class="modal-actions" style="justify-content:center">
+          <button type="button" class="btn-sun" id="gate-signin-btn">Sign in with college email</button>
+          <a href="/browse" class="btn-outline browse-page-link">Browse items</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="profile-error-state" class="messages-gate" hidden>
+      <div class="gate-card">
+        <h2>Student profile not found</h2>
+        <p id="profile-error-text">This profile may not exist or is unavailable.</p>
+        <div class="modal-actions" style="justify-content:center">
+          <a href="/browse" class="btn-sun browse-cta-link">Back to Browse</a>
+        </div>
+      </div>
+    </section>
+
+    <div id="profile-content" hidden>
+      <section class="profile-card" aria-label="Student information">
+        <div class="profile-identity">
+          <div class="profile-avatar-wrap" id="profile-avatar-wrap">
+            <img id="profile-avatar-img" src="" alt="" hidden>
+            <span id="profile-avatar-initial" class="profile-avatar-initial">S</span>
+          </div>
+
+          <div class="profile-details">
+            <div class="profile-name-row">
+              <h2 id="profile-name">Student</h2>
+              <span class="verified-badge" id="profile-verified-badge">✓ Verified student</span>
+            </div>
+            <p class="profile-email" id="profile-email"></p>
+            <div class="profile-tags">
+              <span class="detail-tag" id="profile-course-tag" hidden></span>
+              <span class="detail-tag" id="profile-joined-tag"></span>
+            </div>
+            <p class="profile-bio" id="profile-bio"></p>
+          </div>
+        </div>
+
+        <div class="profile-actions" id="profile-owner-actions" hidden>
+          <button type="button" class="btn-sun" id="edit-profile-btn">Edit profile</button>
+          <a href="/browse" class="btn-outline browse-page-link">Manage on Browse</a>
+        </div>
+        <div class="profile-actions" id="profile-visitor-actions" hidden>
+          <button type="button" class="btn-danger" id="report-user-btn">Report user</button>
+        </div>
+      </section>
+
+      <section class="profile-listings-section">
+        <div class="listings-header">
+          <div>
+            <h2 id="profile-listings-heading">Listed items</h2>
+            <p id="profile-listings-sub">Active academic materials offered by this student.</p>
+          </div>
+          <span class="listing-count" id="profile-listing-count">0 listings</span>
+        </div>
+
+        <div class="listings-grid" id="profile-grid"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">⇄</span>
+        <strong>CampusSwap</strong>
+      </div>
+      <p>Built with Node.js, Express, SQLite, HTML, CSS and JavaScript.</p>
+    </div>
+  </footer>
+
+  <!-- Edit Profile Modal -->
+  <dialog id="edit-profile-dialog" aria-labelledby="edit-profile-title">
+    <div class="modal-head">
+      <h2 id="edit-profile-title">Edit your profile</h2>
+      <button type="button" class="icon-close" id="close-edit-profile" aria-label="Close">✕</button>
+    </div>
+    <form id="edit-profile-form" class="list-form" style="padding:18px">
+      <div class="photo-upload-box">
+        <div class="profile-edit-avatar-row">
+          <div class="profile-avatar-wrap small" id="edit-avatar-preview-wrap">
+            <img id="edit-avatar-preview-img" src="" alt="" hidden>
+            <span id="edit-avatar-preview-initial" class="profile-avatar-initial">S</span>
+          </div>
+          <div style="flex:1">
+            <label>Profile picture (optional, max 3 MB)
+              <input type="file" id="profile-pic-input" accept="image/jpeg,image/png,image/webp,image/*">
+            </label>
+          </div>
+        </div>
+        <button type="button" class="btn-ghost" id="clear-avatar-btn" hidden>Remove profile picture</button>
+      </div>
+
+      <label>Full name
+        <input name="name" id="edit-name" type="text" required minlength="2" maxlength="60" placeholder="e.g. Naina Sharma">
+      </label>
+
+      <label>Course &amp; semester (optional)
+        <input name="course" id="edit-course" type="text" maxlength="80" placeholder="e.g. B.Tech CSE · 4th Semester">
+      </label>
+
+      <label>Short bio (optional)
+        <textarea name="bio" id="edit-bio" rows="3" maxlength="300" placeholder="Tell campus buyers/sellers what subjects you study or where you usually meet on campus."></textarea>
+      </label>
+
+      <p class="auth-error" id="edit-profile-error" role="alert" hidden></p>
+
+      <div class="modal-actions">
+        <button type="submit" class="btn-sun" id="save-profile-btn">Save profile</button>
+        <button type="button" class="btn-outline" id="cancel-edit-profile">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- College email sign-in modal -->
+  <dialog id="auth-dialog" aria-labelledby="auth-title">
+    <div class="modal-head">
+      <h2 id="auth-title">Sign in</h2>
+      <button type="button" class="icon-close" id="close-auth-modal" aria-label="Close">✕</button>
+    </div>
+
+    <div class="auth-modal-body">
+      <form id="auth-request-form" class="list-form">
+        <p class="auth-note">
+          CampusSwap is for students only. Use your <strong>@jainuniversity.ac.in</strong> email.
+          Personal Gmail, Outlook or Yahoo addresses won't work.
+        </p>
+        <label>Your name
+          <input name="name" id="auth-name" type="text" placeholder="e.g. Naina Sharma" required maxlength="60">
+        </label>
+        <label>College email
+          <input name="email" id="auth-email" type="email" placeholder="you@jainuniversity.ac.in" required autocomplete="email">
+        </label>
+        <p class="auth-error" id="auth-request-error" role="alert" hidden></p>
+        <button type="submit" class="btn-sun" id="auth-request-submit">Send 6-digit code</button>
+      </form>
+
+      <form id="auth-verify-form" class="list-form" hidden>
+        <div class="auth-dev-banner" id="auth-dev-banner" hidden>
+          <strong>Development mode (no email sent):</strong> Email credentials are not configured yet, so no email was sent. Look at your <strong>server terminal</strong> to read the 6-digit OTP.
+        </div>
+        <p class="auth-note" id="auth-verify-note">
+          Enter the 6-digit OTP for <strong id="auth-target-email"></strong>. It is valid for 10 minutes.
+        </p>
+        <label>6-digit code
+          <input name="code" id="auth-code" type="text" inputmode="numeric" pattern="\d{6}" maxlength="6" placeholder="123456" required autocomplete="one-time-code">
+        </label>
+        <p class="auth-error" id="auth-verify-error" role="alert" hidden></p>
+        <button type="submit" class="btn-sun" id="auth-verify-submit">Verify and sign in</button>
+        <button type="button" class="btn-outline" id="auth-back-btn">Use a different email</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Report user modal -->
+  <dialog id="report-dialog" aria-labelledby="report-title">
+    <div class="modal-head">
+      <h2 id="report-title">Report student</h2>
+      <button type="button" class="icon-close" id="close-report-modal" aria-label="Close">✕</button>
+    </div>
+    <form id="report-form" class="list-form" style="padding:18px">
+      <p class="auth-note" id="report-target-label">Report suspicious behaviour, scam attempts or harassment.</p>
+      <label>Reason
+        <select name="reason" id="report-reason" required>
+          <option value="Scam or advance payment request">Scam or advance payment request</option>
+          <option value="Harassment or spam">Harassment or spam</option>
+          <option value="Pirated material or textbook PDF">Pirated material or textbook PDF</option>
+          <option value="Fake or misleading listing">Fake or misleading listing</option>
+          <option value="Other">Other</option>
+        </select>
+      </label>
+      <label>Details (optional)
+        <textarea name="details" id="report-details" rows="3" maxlength="400" placeholder="Share what happened so campus moderators can review it."></textarea>
+      </label>
+      <p class="auth-error" id="report-error" role="alert" hidden></p>
+      <div class="modal-actions">
+        <button type="submit" class="btn-danger" id="report-submit-btn">Submit report</button>
+        <button type="button" class="btn-outline" id="cancel-report-modal">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/profile.js?v=11"></script>
+</body>
+</html>

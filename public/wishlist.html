@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>My Wishlist — CampusSwap</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css?v=11">
+</head>
+<body data-page="wishlist">
+  <header class="hero-header browse-header">
+    <nav class="topbar" aria-label="Primary navigation">
+      <div class="topbar-inner">
+        <a class="brand" href="/">
+          <span class="brand-badge" aria-hidden="true">⇄</span>
+          <span class="brand-name">CampusSwap</span>
+        </a>
+
+        <div class="nav-links">
+          <a href="/browse">Browse</a>
+          <a href="/wishlist" class="nav-active" aria-current="page">Wishlist</a>
+          <a href="/messages">Messages</a>
+          <a href="/profile">Profile</a>
+          <a href="/admin" id="admin-nav-link" hidden>Admin</a>
+          <a href="/#how-it-works">How it works</a>
+          <a href="/#safety">Safety</a>
+        </div>
+
+        <div class="nav-actions">
+          <a href="/notifications" class="icon-btn" id="notif-nav-link" title="Notifications" aria-label="Notifications">
+            <span aria-hidden="true">🔔</span>
+            <span class="badge-count" id="notif-badge" hidden>0</span>
+          </a>
+          <a href="/messages" class="icon-btn" id="messages-nav-link" title="Messages" aria-label="Messages">
+            <span aria-hidden="true">💬</span>
+            <span class="badge-count" id="unread-badge" hidden>0</span>
+          </a>
+          <button type="button" class="icon-btn" id="theme-toggle" title="Toggle dark mode" aria-label="Toggle dark mode">
+            <span aria-hidden="true">◐</span>
+          </button>
+          <button type="button" class="btn-outline-light" id="signin-btn">Sign in</button>
+          <div class="user-pill" id="user-pill" hidden>
+            <a href="/profile" class="user-pill-link">
+              <span class="user-pill-avatar" id="user-avatar">S</span>
+              <span class="user-pill-name" id="user-name">Student</span>
+            </a>
+            <button type="button" class="signout-link" id="signout-btn">Sign out</button>
+          </div>
+          <a href="/browse" class="btn-sun browse-cta-link">Browse items</a>
+        </div>
+      </div>
+    </nav>
+
+    <div class="browse-banner-inner">
+      <div class="browse-banner-top">
+        <div>
+          <h1>My Wishlist</h1>
+          <p>Listings you hearted on CampusSwap. Your saved favorites stay private to your student account.</p>
+        </div>
+        <span class="pill-count" id="wishlist-count">0 saved</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wishlist-main">
+    <section id="wishlist-signin-gate" class="empty-state" hidden>
+      <p><strong>Sign in to view your private Wishlist</strong></p>
+      <p>Use your <strong>@jainuniversity.ac.in</strong> student email so your favorites stay saved to your account.</p>
+      <button type="button" class="btn-sun" id="wishlist-gate-signin">Sign in</button>
+    </section>
+
+    <div class="listings-grid" id="wishlist-grid"></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">⇄</span>
+        <strong>CampusSwap</strong>
+      </div>
+      <p>Built with Node.js, Express, SQLite, HTML, CSS and JavaScript.</p>
+    </div>
+  </footer>
+
+  <!-- College email sign-in modal -->
+  <dialog id="auth-dialog" aria-labelledby="auth-title">
+    <div class="modal-head">
+      <h2 id="auth-title">Sign in</h2>
+      <button type="button" class="icon-close" id="close-auth-modal" aria-label="Close">✕</button>
+    </div>
+
+    <div class="auth-modal-body">
+      <form id="auth-request-form" class="list-form">
+        <p class="auth-note">
+          CampusSwap is for students only. Use your <strong>@jainuniversity.ac.in</strong> email.
+          Personal Gmail, Outlook or Yahoo addresses won't work.
+        </p>
+        <label>Your name
+          <input name="name" id="auth-name" type="text" placeholder="e.g. Naina Patel" required maxlength="60">
+        </label>
+        <label>College email
+          <input name="email" id="auth-email" type="email" placeholder="yourname@jainuniversity.ac.in" required maxlength="120">
+        </label>
+        <p class="auth-error" id="auth-request-error" role="alert" hidden></p>
+        <button type="submit" class="btn-sun" id="auth-request-submit">Send 6-digit code</button>
+      </form>
+
+      <form id="auth-verify-form" class="list-form" hidden>
+        <div class="auth-dev-banner" id="auth-dev-banner" hidden>
+          <strong>Development mode (no email sent):</strong> Email credentials are not configured yet, so no email was sent. Look at your <strong>server terminal</strong> to read the 6-digit OTP.
+        </div>
+        <p class="auth-note" id="auth-verify-note">
+          Enter the 6-digit OTP for <strong id="auth-target-email"></strong>. It is valid for 10 minutes.
+        </p>
+        <label>6-digit code
+          <input name="code" id="auth-code" type="text" inputmode="numeric" pattern="\d{6}" maxlength="6" placeholder="123456" required autocomplete="one-time-code">
+        </label>
+        <p class="auth-error" id="auth-verify-error" role="alert" hidden></p>
+        <button type="submit" class="btn-sun" id="auth-verify-submit">Verify and sign in</button>
+        <button type="button" class="btn-outline" id="auth-back-btn">Use a different email</button>
+      </form>
+    </div>
+  </dialog>
+
+  <script src="/wishlist.js?v=11"></script>
+</body>
+</html>

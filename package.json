@@ -1,0 +1,17 @@
+{
+  "name": "campusswap",
+  "version": "0.1.0",
+  "description": "CampusSwap - student-to-student exchange for academic materials",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "nodemailer": "^10.6.7"
+  }
+}

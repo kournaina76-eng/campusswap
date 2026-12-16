@@ -1,0 +1,15 @@
+node_modules/
+.env
+.env.*
+data/
+backups/
+*.db
+*.db-wal
+*.db-shm
+.git/
+test/
+.DS_Store
+*.log
+README.md
+CampusSwap_Project_Guide.pdf
+campusswap.html
