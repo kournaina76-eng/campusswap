@@ -317,9 +317,9 @@ function createAuthRouter(db, options = {}) {
       });
     } catch (err) {
       db.prepare('UPDATE login_codes SET used = 1 WHERE id = ?').run(inserted.lastInsertRowid);
-      console.error('Failed to send OTP email via Nodemailer:', err);
+      console.error('Failed to send OTP email:', err);
       return res.status(502).json({
-        error: 'Could not send the verification email. Please check your SMTP settings in .env.'
+        error: 'Could not send the verification email. Please check the email settings (BREVO_API_KEY or SMTP_*).'
       });
     }
   });

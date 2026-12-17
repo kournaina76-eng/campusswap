@@ -28,6 +28,8 @@ jobs:
   deploy-pages:
     name: Deploy frontend to Cloudflare Pages
     needs: test
+    # Skipped until Cloudflare Pages is set up (add the repo variable CLOUDFLARE_PAGES_PROJECT to enable)
+    if: ${{ vars.CLOUDFLARE_PAGES_PROJECT != '' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read

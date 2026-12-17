@@ -60,6 +60,8 @@ Copy `.env.example` to `.env` for local configuration (never commit `.env` to Gi
 | `ALLOWED_DOMAINS` | `jainuniversity.ac.in` | Comma-separated college email domains allowed to sign in. |
 | `ADMIN_EMAILS` | `admin@jainuniversity.ac.in` | Comma-separated college emails granted access to `/admin` and `/api/admin/*`. |
 | `DATA_DIR` | `./data` (or `/data` on host) | Folder where `campusswap.db` and uploaded `uploads/` photos are stored. |
+| `BREVO_API_KEY` | `xkeysib-...` | Brevo HTTPS email API key. When set, it is used instead of SMTP (needed on Railway Free/Hobby, which block SMTP). |
+| `EMAIL_FROM` | `CampusSwap <you@gmail.com>` | Sender for the Brevo API; must be a verified sender in Brevo. |
 | `SMTP_HOST` | `smtp-relay.brevo.com` | SMTP server hostname for Nodemailer. |
 | `SMTP_PORT` | `587` | SMTP port (`587` for STARTTLS, `465` for SSL). |
 | `SMTP_USER` | `your-smtp-login` | SMTP username. |
@@ -127,7 +129,7 @@ All data lives in one directory (`DATA_DIR`, defaulting to `./data`):
    - `ALLOWED_DOMAINS=jainuniversity.ac.in`
    - `ADMIN_EMAILS=<your-admin>@jainuniversity.ac.in`
    - `APP_ORIGIN=https://<your-railway-domain>.up.railway.app`
-   - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`
+   - `BREVO_API_KEY` and `EMAIL_FROM` (Railway Free/Hobby plans block SMTP, so use Brevo's HTTPS API), or on Pro: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`
 5. Transfer your verified `backups/campusswap-backup.db` to `/data/campusswap.db` and `backups/uploads/` to `/data/uploads/` inside the Railway `/data` volume, restart the service, and verify `https://<your-railway-domain>/api/health` returns `{"ok":true,"app":"CampusSwap","emailConfigured":true}`.
 
 ### Option B: Render (`render.yaml` included)

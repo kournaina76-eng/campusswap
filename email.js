@@ -1,6 +1,35 @@
 const nodemailer = require('nodemailer');
 
+const BREVO_API_URL = 'https://api.brevo.com/v3/smtp/email';
+
+// Parse "Name <email@example.com>" or a bare "email@example.com".
+function parseFromAddress(value) {
+  const raw = String(value || '').trim();
+  const match = raw.match(/^\s*"?([^"<]*?)"?\s*<([^>]+)>\s*$/);
+  if (match) {
+    return { name: match[1].trim() || 'CampusSwap', email: match[2].trim() };
+  }
+  return { name: 'CampusSwap', email: raw };
+}
+
 function getSmtpConfig(env = process.env) {
+  // HTTPS email API (Brevo). Use this on hosts that block outbound SMTP,
+  // such as Railway's Free/Trial/Hobby plans.
+  const brevoApiKey = (env.BREVO_API_KEY || '').trim();
+  if (brevoApiKey) {
+    const from = (env.EMAIL_FROM || env.SMTP_FROM || '').trim();
+    const missing = [];
+    if (!from) missing.push('EMAIL_FROM');
+    return {
+      provider: 'brevo-api',
+      configured: missing.length === 0,
+      missing,
+      host: 'api.brevo.com (HTTPS API)',
+      apiKey: brevoApiKey,
+      from
+    };
+  }
+
   const host = (env.SMTP_HOST || '').trim();
   const port = Number(env.SMTP_PORT) || 587;
   const user = (env.SMTP_USER || '').trim();
@@ -13,6 +42,7 @@ function getSmtpConfig(env = process.env) {
   if (!pass) missing.push('SMTP_PASS');
 
   return {
+    provider: 'smtp',
     configured: missing.length === 0,
     missing,
     host,
@@ -37,6 +67,7 @@ function printDevOtp({ email, name, code, expiresInMinutes, missing }) {
 
 function createEmailSender(options = {}) {
   const createTransport = options.createTransport || nodemailer.createTransport.bind(nodemailer);
+  const fetchImpl = options.fetch || globalThis.fetch;
 
   return {
     getStatus() {
@@ -63,6 +94,44 @@ function createEmailSender(options = {}) {
         };
       }
 
+      const subject = `Your CampusSwap sign-in OTP: ${code}`;
+      const text = [
+        `Hi ${name},`,
+        '',
+        `Your CampusSwap sign-in OTP is: ${code}`,
+        `This code is valid for ${expiresInMinutes} minutes.`,
+        '',
+        'If you did not request this code, you can ignore this email.'
+      ].join('\n');
+
+      if (cfg.provider === 'brevo-api') {
+        const res = await fetchImpl(BREVO_API_URL, {
+          method: 'POST',
+          headers: {
+            accept: 'application/json',
+            'content-type': 'application/json',
+            'api-key': cfg.apiKey
+          },
+          body: JSON.stringify({
+            sender: parseFromAddress(cfg.from),
+            to: [{ email, name }],
+            subject,
+            textContent: text
+          }),
+          signal: AbortSignal.timeout(15000)
+        });
+        if (!res.ok) {
+          const detail = await res.text().catch(() => '');
+          throw new Error(`Brevo API responded ${res.status}: ${detail.slice(0, 300)}`);
+        }
+        const body = await res.json().catch(() => ({}));
+        return {
+          sent: true,
+          delivery: 'email',
+          messageId: body?.messageId || null
+        };
+      }
+
       const transporter = createTransport({
         host: cfg.host,
         port: cfg.port,
@@ -76,15 +145,8 @@ function createEmailSender(options = {}) {
       const info = await transporter.sendMail({
         from: cfg.from,
         to: email,
-        subject: `Your CampusSwap sign-in OTP: ${code}`,
-        text: [
-          `Hi ${name},`,
-          '',
-          `Your CampusSwap sign-in OTP is: ${code}`,
-          `This code is valid for ${expiresInMinutes} minutes.`,
-          '',
-          'If you did not request this code, you can ignore this email.'
-        ].join('\n')
+        subject,
+        text
       });
 
       return {
@@ -98,5 +160,6 @@ function createEmailSender(options = {}) {
 
 module.exports = {
   createEmailSender,
-  getSmtpConfig
+  getSmtpConfig,
+  parseFromAddress
 };

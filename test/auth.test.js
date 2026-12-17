@@ -280,3 +280,65 @@ test('uses Nodemailer transport when SMTP credentials are configured', async () 
     await srv.close();
   }
 });
+
+test('uses the Brevo HTTPS API when BREVO_API_KEY is configured (no SMTP needed)', async () => {
+  let captured = null;
+  const emailSender = createEmailSender({
+    env: {
+      BREVO_API_KEY: 'xkeysib-test',
+      EMAIL_FROM: 'CampusSwap <campusswap.verify@example.com>'
+    },
+    createTransport: () => {
+      throw new Error('SMTP transport must not be used when BREVO_API_KEY is set');
+    },
+    fetch: async (url, init) => {
+      captured = { url, init, body: JSON.parse(init.body) };
+      return new Response(JSON.stringify({ messageId: 'brevo-1' }), { status: 201 });
+    }
+  });
+
+  assert.equal(emailSender.getStatus().configured, true);
+
+  const srv = await startTestServer({ emailSender });
+  try {
+    const res = await fetch(`${srv.baseUrl}/api/auth/request`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Requested-With': 'CampusSwap'
+      },
+      body: JSON.stringify({ name: 'Naina', email: 'naina@jainuniversity.ac.in' })
+    });
+    assert.equal(res.status, 200);
+    const data = await res.json();
+    assert.equal(data.delivery, 'email');
+    assert.equal(captured.url, 'https://api.brevo.com/v3/smtp/email');
+    assert.equal(captured.init.headers['api-key'], 'xkeysib-test');
+    assert.deepEqual(captured.body.sender, { name: 'CampusSwap', email: 'campusswap.verify@example.com' });
+    assert.deepEqual(captured.body.to, [{ email: 'naina@jainuniversity.ac.in', name: 'Naina' }]);
+    assert.match(captured.body.textContent, new RegExp(srv.getLastCode()));
+  } finally {
+    await srv.close();
+  }
+});
+
+test('reports a 502 and burns the code when the Brevo API rejects the email', async () => {
+  const emailSender = createEmailSender({
+    env: { BREVO_API_KEY: 'bad', EMAIL_FROM: 'verify@example.com' },
+    fetch: async () => new Response('{"message":"Key not found"}', { status: 401 })
+  });
+  const originalError = console.error;
+  console.error = () => {};
+  const srv = await startTestServer({ emailSender });
+  try {
+    const res = await fetch(`${srv.baseUrl}/api/auth/request`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'CampusSwap' },
+      body: JSON.stringify({ name: 'Naina', email: 'naina@jainuniversity.ac.in' })
+    });
+    assert.equal(res.status, 502);
+  } finally {
+    console.error = originalError;
+    await srv.close();
+  }
+});
