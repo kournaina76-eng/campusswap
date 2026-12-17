@@ -27,14 +27,14 @@ function formatPriceLabel(listing) {
 async function apiRequest(url, method = 'GET', payload) {
   const opts = {
     method,
-    credentials: 'same-origin',
+    credentials: 'include',
     headers: { 'X-Requested-With': 'CampusSwap' }
   };
   if (payload !== undefined) {
     opts.headers['Content-Type'] = 'application/json';
     opts.body = JSON.stringify(payload);
   }
-  const res = await fetch(url, opts);
+  const res = await fetch(csApiUrl(url), opts);
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     throw new Error(data.error || 'Request failed. Please try again.');
@@ -95,7 +95,7 @@ function renderThreadList() {
         : 'No messages yet — say hello!';
       const timeText = t.lastMessage ? formatTime(t.lastMessage.createdAt) : '';
       const thumb = t.listing.img
-        ? `<img src="${esc(t.listing.img)}" alt="" class="thread-thumb">`
+        ? `<img src="${esc(csAssetUrl(t.listing.img))}" alt="" class="thread-thumb">`
         : '<span class="thread-thumb-ph">📦</span>';
 
       return `
@@ -149,7 +149,7 @@ function renderActiveHeader(thread) {
 
   $('chat-other-avatar').textContent = (thread.otherUser.name || 'S')[0].toUpperCase();
   $('chat-other-avatar').style.background = thread.otherUser.avatarColor || '#2a3fe0';
-  $('chat-other-name').innerHTML = `<a href="/profile/${thread.otherUser.id}" class="chat-profile-link">${esc(thread.otherUser.name)}</a>`;
+  $('chat-other-name').innerHTML = `<a href="/profile?id=${thread.otherUser.id}" class="chat-profile-link">${esc(thread.otherUser.name)}</a>`;
   $('chat-other-role').textContent =
     thread.role === 'buyer' ? 'Seller · College email verified' : 'Buyer · College email verified';
 
@@ -158,7 +158,7 @@ function renderActiveHeader(thread) {
   $('chat-listing-meta').textContent = `${isSold ? 'Sold Out · ' : ''}${formatPriceLabel(thread.listing)} · ${thread.listing.spot}`;
   $('chat-listing-link').href = `/browse?q=${encodeURIComponent(thread.listing.title)}`;
   if (thread.listing.img) {
-    $('chat-listing-img').src = thread.listing.img;
+    $('chat-listing-img').src = csAssetUrl(thread.listing.img);
     $('chat-listing-img').hidden = false;
   } else {
     $('chat-listing-img').hidden = true;

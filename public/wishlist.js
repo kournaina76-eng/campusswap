@@ -11,14 +11,14 @@ function esc(value) {
 async function apiRequest(url, method = 'GET', payload) {
   const options = {
     method,
-    credentials: 'same-origin',
+    credentials: 'include',
     headers: { 'X-Requested-With': 'CampusSwap' }
   };
   if (payload !== undefined) {
     options.headers['Content-Type'] = 'application/json';
     options.body = JSON.stringify(payload);
   }
-  const res = await fetch(url, options);
+  const res = await fetch(csApiUrl(url), options);
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     throw new Error(data.error || 'Request failed.');
@@ -69,7 +69,7 @@ function renderWishlist() {
     .map((item) => {
       const isSold = item.status === 'sold';
       const thumb = item.img
-        ? `<img src="${esc(item.img)}" alt="${esc(item.title)}">`
+        ? `<img src="${esc(csAssetUrl(item.img))}" alt="${esc(item.title)}">`
         : '<span style="font-size:2rem">📘</span>';
       const meta = [item.condition, item.code, item.spot].filter(Boolean).map(esc).join(' · ');
 
@@ -106,7 +106,7 @@ function renderWishlist() {
           <div class="card-seller">
             ${
               item.sellerId
-                ? `<a href="/profile/${item.sellerId}" class="seller-info seller-profile-link">
+                ? `<a href="/profile?id=${item.sellerId}" class="seller-info seller-profile-link">
                     <span class="seller-avatar" style="background:${esc(item.avatarColor || '#2a3fe0')}">${esc((item.seller || 'S')[0].toUpperCase())}</span>
                     ${esc(item.seller)}
                   </a>`

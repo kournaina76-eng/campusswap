@@ -90,7 +90,7 @@ function statusBadgeMarkup(item) {
 function cardMarkup(item, isPreview = false) {
   const art = renderArtwork(item.cat);
   const thumb = item.img
-    ? `<img src="${esc(item.img)}" alt="${esc(item.title)}">`
+    ? `<img src="${esc(csAssetUrl(item.img))}" alt="${esc(item.title)}">`
     : art.svg;
   const fav = !isPreview && isSaved(item.id);
   const isSold = item.status === 'sold';
@@ -148,7 +148,7 @@ function cardMarkup(item, isPreview = false) {
       <div class="card-seller">
         ${
           item.sellerId && !isPreview
-            ? `<a href="/profile/${item.sellerId}" class="seller-info seller-profile-link" title="View ${esc(item.seller)}'s profile">
+            ? `<a href="/profile?id=${item.sellerId}" class="seller-info seller-profile-link" title="View ${esc(item.seller)}'s profile">
                 <span class="seller-avatar" style="background:${esc(item.avatarColor || '#2a3fe0')}">${initial}</span>
                 ${esc(item.seller || 'You')}
               </a>`
@@ -303,7 +303,7 @@ async function fetchListings() {
   if (state.sort) params.set('sort', state.sort);
 
   try {
-    const res = await fetch(`/api/listings?${params.toString()}`, { credentials: 'same-origin' });
+    const res = await fetch(csApiUrl(`/api/listings?${params.toString()}`), { credentials: 'include' });
     if (!res.ok) throw new Error('Failed to load listings');
     const data = await res.json();
     if (mySeq !== fetchSequence) return;
@@ -514,7 +514,7 @@ async function openItemDetail(itemId) {
   let similar = [];
 
   try {
-    const res = await fetch(`/api/listings/${itemId}`, { credentials: 'same-origin' });
+    const res = await fetch(csApiUrl(`/api/listings/${itemId}`), { credentials: 'include' });
     if (res.ok) {
       const data = await res.json();
       item = data.listing || item;
@@ -529,7 +529,7 @@ async function openItemDetail(itemId) {
   const isSold = item.status === 'sold';
   const art = renderArtwork(item.cat);
   const rawThumb = item.img
-    ? `<img src="${esc(item.img)}" alt="${esc(item.title)}" style="width:100%;max-height:220px;object-fit:cover;border-radius:10px">`
+    ? `<img src="${esc(csAssetUrl(item.img))}" alt="${esc(item.title)}" style="width:100%;max-height:220px;object-fit:cover;border-radius:10px">`
     : `<div class="card-thumb" style="background:${art.bg};height:160px">${art.svg}</div>`;
   const thumb = `
     <div class="detail-thumb-wrap ${isSold ? 'is-sold' : ''}">
@@ -624,7 +624,7 @@ async function openItemDetail(itemId) {
       <p>${esc(item.note || 'No additional notes provided.')}</p>
       <p style="font-size:0.86rem;color:var(--muted)">Seller: ${
         item.sellerId
-          ? `<a href="/profile/${item.sellerId}" class="seller-profile-link"><strong>${esc(item.seller)}</strong></a>`
+          ? `<a href="/profile?id=${item.sellerId}" class="seller-profile-link"><strong>${esc(item.seller)}</strong></a>`
           : `<strong>${esc(item.seller)}</strong>`
       } · ${esc(item.timeAgo)}</p>
       ${availabilityNotice}
@@ -683,7 +683,7 @@ async function openItemDetail(itemId) {
 async function apiRequest(url, method = 'POST', payload) {
   const options = {
     method,
-    credentials: 'same-origin',
+    credentials: 'include',
     headers: {
       'X-Requested-With': 'CampusSwap'
     }
@@ -692,7 +692,7 @@ async function apiRequest(url, method = 'POST', payload) {
     options.headers['Content-Type'] = 'application/json';
     options.body = JSON.stringify(payload);
   }
-  const res = await fetch(url, options);
+  const res = await fetch(csApiUrl(url), options);
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     throw new Error(data.error || 'Something went wrong. Please try again.');
@@ -701,9 +701,9 @@ async function apiRequest(url, method = 'POST', payload) {
 }
 
 async function uploadPhotoBlob(blob) {
-  const res = await fetch('/api/uploads', {
+  const res = await fetch(csApiUrl('/api/uploads'), {
     method: 'POST',
-    credentials: 'same-origin',
+    credentials: 'include',
     headers: {
       'Content-Type': blob.type || 'image/jpeg',
       'X-Requested-With': 'CampusSwap'
@@ -796,8 +796,8 @@ async function refreshUnreadBadge() {
   }
   try {
     const [threadsRes, notifRes] = await Promise.all([
-      fetch('/api/threads', { credentials: 'same-origin' }),
-      fetch('/api/notifications?filter=unread', { credentials: 'same-origin' })
+      fetch(csApiUrl('/api/threads'), { credentials: 'include' }),
+      fetch(csApiUrl('/api/notifications?filter=unread'), { credentials: 'include' })
     ]);
     if (msgBadge && threadsRes.ok) {
       const data = await threadsRes.json();
@@ -868,7 +868,7 @@ function renderAuthHeader() {
 
 async function loadSession() {
   try {
-    const res = await fetch('/api/auth/me', { credentials: 'same-origin' });
+    const res = await fetch(csApiUrl('/api/auth/me'), { credentials: 'include' });
     if (!res.ok) return;
     const data = await res.json();
     currentUser = data.user || null;

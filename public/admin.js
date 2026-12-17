@@ -23,14 +23,14 @@ function formatDate(ts) {
 async function apiRequest(url, method = 'GET', payload) {
   const opts = {
     method,
-    credentials: 'same-origin',
+    credentials: 'include',
     headers: { 'X-Requested-With': 'CampusSwap' }
   };
   if (payload !== undefined) {
     opts.headers['Content-Type'] = 'application/json';
     opts.body = JSON.stringify(payload);
   }
-  const res = await fetch(url, opts);
+  const res = await fetch(csApiUrl(url), opts);
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     throw new Error(data.error || 'Request failed. Please try again.');
@@ -126,7 +126,7 @@ function renderReports(reports) {
         r.targetType === 'listing' && r.listing
           ? `Listing: <a href="/browse?q=${encodeURIComponent(r.listing.title)}"><strong>${esc(r.listing.title)}</strong></a> <span class="status-pill status-${esc(r.listing.status)}">${esc(r.listing.status)}</span>`
           : r.reportedUser
-            ? `User: <a href="/profile/${r.reportedUser.id}"><strong>${esc(r.reportedUser.name)}</strong></a> (${esc(r.reportedUser.email)})`
+            ? `User: <a href="/profile?id=${r.reportedUser.id}"><strong>${esc(r.reportedUser.name)}</strong></a> (${esc(r.reportedUser.email)})`
             : 'Target removed';
 
       const listingButtons =
@@ -193,7 +193,7 @@ function renderListingsTable(listings) {
         </div>
         <p class="admin-target-line"><strong>${esc(l.title)}</strong></p>
         <p class="admin-meta-line">
-          Seller: <a href="/profile/${l.sellerId}"><strong>${esc(l.seller)}</strong></a> · ${esc(formatDate(l.createdAt))}
+          Seller: <a href="/profile?id=${l.sellerId}"><strong>${esc(l.seller)}</strong></a> · ${esc(formatDate(l.createdAt))}
         </p>
         <div class="admin-card-actions">
           ${
@@ -225,7 +225,7 @@ function renderUsersTable(users) {
       <article class="admin-item-card">
         <div class="admin-card-head">
           <div class="admin-card-badges">
-            <strong><a href="/profile/${u.id}">${esc(u.name)}</a></strong>
+            <strong><a href="/profile?id=${u.id}">${esc(u.name)}</a></strong>
             ${u.isAdmin ? '<span class="new-pill">Admin</span>' : ''}
             ${u.isBanned ? '<span class="status-pill status-removed">Suspended</span>' : '<span class="status-pill status-active">Active</span>'}
           </div>

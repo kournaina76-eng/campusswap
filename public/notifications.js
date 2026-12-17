@@ -19,14 +19,14 @@ function getTypeIcon(type) {
 async function apiRequest(url, method = 'GET', payload) {
   const opts = {
     method,
-    credentials: 'same-origin',
+    credentials: 'include',
     headers: { 'X-Requested-With': 'CampusSwap' }
   };
   if (payload !== undefined) {
     opts.headers['Content-Type'] = 'application/json';
     opts.body = JSON.stringify(payload);
   }
-  const res = await fetch(url, opts);
+  const res = await fetch(csApiUrl(url), opts);
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     throw new Error(data.error || 'Request failed. Please try again.');

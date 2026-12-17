@@ -78,6 +78,29 @@ function parseCookies(cookieHeader) {
   return cookies;
 }
 
+function getAllowedOrigins(env = process.env) {
+  const origins = [];
+  for (const raw of [env.APP_ORIGIN, env.CORS_ORIGINS]) {
+    if (!raw) continue;
+    for (const part of String(raw).split(',')) {
+      const trimmed = part.trim();
+      if (!trimmed) continue;
+      try {
+        origins.push(new URL(trimmed).origin);
+      } catch {
+        // Ignore malformed origin entries
+      }
+    }
+  }
+  return Array.from(new Set(origins));
+}
+
+function getRequestHost(req) {
+  return String(req.headers['x-forwarded-host'] || req.headers.host || '')
+    .split(',')[0]
+    .trim();
+}
+
 function isHttpsRequest(req) {
   const proto = String(req.headers['x-forwarded-proto'] || '')
     .split(',')[0]
@@ -86,18 +109,35 @@ function isHttpsRequest(req) {
   return Boolean(req.secure || proto === 'https');
 }
 
+function useCrossSiteCookies(req, env = process.env) {
+  if (String(env.CROSS_SITE_COOKIES || '').toLowerCase() === 'true') {
+    return true;
+  }
+  const reqHost = getRequestHost(req);
+  if (!reqHost || !isHttpsRequest(req)) return false;
+  return getAllowedOrigins(env).some((origin) => {
+    try {
+      return new URL(origin).host !== reqHost;
+    } catch {
+      return false;
+    }
+  });
+}
+
 function getSessionCookieName(req) {
   return isHttpsRequest(req) ? '__Host-cs_session' : 'cs_session';
 }
 
 function setSessionCookie(req, res, token) {
-  const https = isHttpsRequest(req);
-  const name = getSessionCookieName(req);
+  const crossSite = useCrossSiteCookies(req);
+  const https = isHttpsRequest(req) || crossSite;
+  const name = crossSite ? 'cs_session' : getSessionCookieName(req);
+  const sameSite = crossSite ? 'SameSite=None' : 'SameSite=Lax';
   const parts = [
     `${name}=${encodeURIComponent(token)}`,
     'Path=/',
     'HttpOnly',
-    'SameSite=Lax',
+    sameSite,
     `Max-Age=${Math.floor(SESSION_TTL_MS / 1000)}`
   ];
   if (https) parts.push('Secure');
@@ -105,13 +145,16 @@ function setSessionCookie(req, res, token) {
 }
 
 function clearSessionCookie(req, res) {
-  const https = isHttpsRequest(req);
+  const crossSite = useCrossSiteCookies(req);
+  const https = isHttpsRequest(req) || crossSite;
   const names = ['__Host-cs_session', 'cs_session'];
-  const headers = names.map((name) => {
-    const parts = [`${name}=`, 'Path=/', 'HttpOnly', 'SameSite=Lax', 'Max-Age=0'];
-    if (https || name.startsWith('__Host-')) parts.push('Secure');
-    return parts.join('; ');
-  });
+  const headers = [];
+  for (const name of names) {
+    const sameSite = crossSite && name === 'cs_session' ? 'SameSite=None' : 'SameSite=Lax';
+    const parts = [`${name}=`, 'Path=/', 'HttpOnly', sameSite, 'Max-Age=0'];
+    if (https || name.startsWith('__Host-') || sameSite === 'SameSite=None') parts.push('Secure');
+    headers.push(parts.join('; '));
+  }
   res.setHeader('Set-Cookie', headers);
 }
 
@@ -129,14 +172,14 @@ function requireCsrfProtection(req, res, next) {
   const origin = req.headers.origin;
   if (origin) {
     try {
-      const originHost = new URL(origin).host;
-      const requestHost = String(req.headers['x-forwarded-host'] || req.headers.host || '')
-        .split(',')[0]
-        .trim();
-      const expectedHost = process.env.APP_ORIGIN
-        ? new URL(process.env.APP_ORIGIN).host
-        : requestHost;
-      if (originHost !== expectedHost) {
+      const parsedOrigin = new URL(origin);
+      const allowedOrigins = getAllowedOrigins();
+      const requestHost = getRequestHost(req);
+      const isAllowed =
+        allowedOrigins.length > 0
+          ? allowedOrigins.includes(parsedOrigin.origin) || parsedOrigin.host === requestHost
+          : parsedOrigin.host === requestHost;
+      if (!isAllowed) {
         return res.status(403).json({
           error: 'Blocked request: cross-origin writes are not allowed.'
         });
@@ -404,6 +447,7 @@ function createAuthRouter(db, options = {}) {
 module.exports = {
   createAuthRouter,
   createRateLimiter,
+  getAllowedOrigins,
   getSessionUserFromReq,
   parseCollegeEmail,
   requireCsrfProtection,

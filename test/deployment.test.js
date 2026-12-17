@@ -155,3 +155,115 @@ test('API health check, malformed JSON handling, unknown API 404, and proxy HTTP
     db.close();
   }
 });
+
+test('supports cross-origin CORS, SameSite=None cookies, and cross-origin uploads for Cloudflare Pages', async () => {
+  const prevOrigin = process.env.APP_ORIGIN;
+  const prevCrossSite = process.env.CROSS_SITE_COOKIES;
+  process.env.APP_ORIGIN = 'https://campusswap.pages.dev';
+  process.env.CROSS_SITE_COOKIES = 'true';
+
+  const db = createDatabase(':memory:');
+  let lastCode = null;
+  const emailSender = createEmailSender({
+    env: {},
+    onDevOtp: (info) => {
+      lastCode = info.code;
+    }
+  });
+  const { app } = createApp({ db, emailSender });
+  const server = await new Promise((resolve) => {
+    const s = app.listen(0, '127.0.0.1', () => resolve(s));
+  });
+  const baseUrl = `http://127.0.0.1:${server.address().port}`;
+
+  try {
+    // 1. CORS preflight for allowed Cloudflare Pages origin
+    const preflight = await fetch(`${baseUrl}/api/auth/request`, {
+      method: 'OPTIONS',
+      headers: {
+        Origin: 'https://campusswap.pages.dev',
+        'Access-Control-Request-Method': 'POST',
+        'Access-Control-Request-Headers': 'Content-Type, X-Requested-With'
+      }
+    });
+    assert.equal(preflight.status, 204);
+    assert.equal(preflight.headers.get('access-control-allow-origin'), 'https://campusswap.pages.dev');
+    assert.equal(preflight.headers.get('access-control-allow-credentials'), 'true');
+
+    // 2. Reject writes from disallowed origin
+    const badOrigin = await fetch(`${baseUrl}/api/auth/request`, {
+      method: 'POST',
+      headers: {
+        Origin: 'https://evil.example.com',
+        'Content-Type': 'application/json',
+        'X-Requested-With': 'CampusSwap'
+      },
+      body: JSON.stringify({ name: 'Naina', email: 'naina@jainuniversity.ac.in' })
+    });
+    assert.equal(badOrigin.status, 403);
+
+    // 3. Allowed cross-origin sign-in issues SameSite=None; Secure; HttpOnly cookie
+    const reqRes = await fetch(`${baseUrl}/api/auth/request`, {
+      method: 'POST',
+      headers: {
+        Origin: 'https://campusswap.pages.dev',
+        'Content-Type': 'application/json',
+        'X-Requested-With': 'CampusSwap'
+      },
+      body: JSON.stringify({ name: 'Naina', email: 'naina@jainuniversity.ac.in' })
+    });
+    assert.equal(reqRes.status, 200);
+    assert.equal(reqRes.headers.get('access-control-allow-origin'), 'https://campusswap.pages.dev');
+
+    const verifyRes = await fetch(`${baseUrl}/api/auth/verify`, {
+      method: 'POST',
+      headers: {
+        Origin: 'https://campusswap.pages.dev',
+        'Content-Type': 'application/json',
+        'X-Requested-With': 'CampusSwap',
+        'X-Forwarded-Proto': 'https'
+      },
+      body: JSON.stringify({ email: 'naina@jainuniversity.ac.in', code: lastCode })
+    });
+    assert.equal(verifyRes.status, 200);
+    const setCookie = verifyRes.headers.get('set-cookie') || '';
+    assert.ok(setCookie.includes('SameSite=None'));
+    assert.ok(setCookie.includes('Secure'));
+    assert.ok(setCookie.includes('HttpOnly'));
+
+    // 4. Uploaded photos allow cross-origin <img> loading
+    const cookie = setCookie.split(';')[0];
+    const pngBytes = Buffer.from([
+      0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52
+    ]);
+    const upRes = await fetch(`${baseUrl}/api/uploads`, {
+      method: 'POST',
+      headers: {
+        Origin: 'https://campusswap.pages.dev',
+        Cookie: cookie,
+        'Content-Type': 'image/png',
+        'X-Requested-With': 'CampusSwap'
+      },
+      body: pngBytes
+    });
+    assert.equal(upRes.status, 201);
+    const { url: photoUrl } = await upRes.json();
+
+    const imgRes = await fetch(`${baseUrl}${photoUrl}`);
+    assert.equal(imgRes.status, 200);
+    assert.equal(imgRes.headers.get('cross-origin-resource-policy'), 'cross-origin');
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+    db.close();
+    if (prevOrigin === undefined) {
+      delete process.env.APP_ORIGIN;
+    } else {
+      process.env.APP_ORIGIN = prevOrigin;
+    }
+    if (prevCrossSite === undefined) {
+      delete process.env.CROSS_SITE_COOKIES;
+    } else {
+      process.env.CROSS_SITE_COOKIES = prevCrossSite;
+    }
+  }
+});

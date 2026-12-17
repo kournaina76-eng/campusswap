@@ -27,14 +27,14 @@ function getTargetProfileId() {
 async function apiRequest(url, method = 'GET', payload) {
   const opts = {
     method,
-    credentials: 'same-origin',
+    credentials: 'include',
     headers: { 'X-Requested-With': 'CampusSwap' }
   };
   if (payload !== undefined) {
     opts.headers['Content-Type'] = 'application/json';
     opts.body = JSON.stringify(payload);
   }
-  const res = await fetch(url, opts);
+  const res = await fetch(csApiUrl(url), opts);
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const err = new Error(data.error || 'Request failed. Please try again.');
@@ -45,9 +45,9 @@ async function apiRequest(url, method = 'GET', payload) {
 }
 
 async function uploadAvatarBlob(blob) {
-  const res = await fetch('/api/uploads', {
+  const res = await fetch(csApiUrl('/api/uploads'), {
     method: 'POST',
-    credentials: 'same-origin',
+    credentials: 'include',
     headers: {
       'Content-Type': blob.type || 'image/jpeg',
       'X-Requested-With': 'CampusSwap'
@@ -138,7 +138,7 @@ function renderProfileListings() {
   grid.innerHTML = loadedListings
     .map((item) => {
       const thumb = item.img
-        ? `<img src="${esc(item.img)}" alt="${esc(item.title)}">`
+        ? `<img src="${esc(csAssetUrl(item.img))}" alt="${esc(item.title)}">`
         : '<span style="font-size:2rem">📘</span>';
       const isSold = item.status === 'sold';
       const meta = [item.condition, item.code, item.spot].filter(Boolean).map(esc).join(' · ');
@@ -199,7 +199,7 @@ function renderProfile(profile, listings) {
     : `College email: ${profile.email}`;
 
   if (profile.avatarUrl) {
-    $('profile-avatar-img').src = profile.avatarUrl;
+    $('profile-avatar-img').src = csAssetUrl(profile.avatarUrl);
     $('profile-avatar-img').alt = `${profile.name}'s profile picture`;
     $('profile-avatar-img').hidden = false;
     $('profile-avatar-initial').hidden = true;
@@ -257,7 +257,7 @@ async function loadProfilePage() {
 }
 
 function updateEditAvatarPreview() {
-  const imgUrl = editDraft.previewUrl || editDraft.existingAvatarUrl;
+  const imgUrl = editDraft.previewUrl || csAssetUrl(editDraft.existingAvatarUrl);
   const img = $('edit-avatar-preview-img');
   const initial = $('edit-avatar-preview-initial');
   if (imgUrl) {
