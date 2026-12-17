@@ -271,6 +271,13 @@ function createAuthRouter(db, options = {}) {
       return res.status(403).json({ error: 'This account has been suspended.' });
     }
 
+    const emailStatus = emailSender.getStatus();
+    if (!emailStatus.configured && process.env.NODE_ENV === 'production') {
+      return res.status(503).json({
+        error: 'Email verification is not configured on the server. Please configure RESEND_API_KEY and RESEND_FROM.'
+      });
+    }
+
     const code = crypto.randomInt(0, 1000000).toString().padStart(6, '0');
     const codeHash = sha256(code);
     const now = nowFn();
@@ -312,14 +319,14 @@ function createAuthRouter(db, options = {}) {
         delivery: 'terminal',
         missingConfig: deliveryResult.missing,
         message:
-          'Email credentials (SMTP) are not configured, so no email was sent. In development mode, the 6-digit OTP is printed in the server terminal.',
+          'Email credentials (RESEND_API_KEY / RESEND_FROM) are not configured, so no email was sent. In development mode, the 6-digit OTP is printed in the server terminal.',
         expiresInMinutes: 10
       });
     } catch (err) {
       db.prepare('UPDATE login_codes SET used = 1 WHERE id = ?').run(inserted.lastInsertRowid);
       console.error('Failed to send OTP email:', err);
       return res.status(502).json({
-        error: 'Could not send the verification email. Please check the email settings (BREVO_API_KEY or SMTP_*).'
+        error: 'Could not send the verification email. Please check RESEND_API_KEY and RESEND_FROM.'
       });
     }
   });

@@ -200,7 +200,7 @@ test('does not pretend email was sent when SMTP credentials are missing', async 
     const data = await res.json();
     assert.equal(data.delivery, 'terminal');
     assert.match(data.message, /not configured.*no email was sent/i);
-    assert.deepEqual(data.missingConfig, ['SMTP_HOST', 'SMTP_USER', 'SMTP_PASS']);
+    assert.deepEqual(data.missingConfig, ['RESEND_API_KEY', 'RESEND_FROM']);
   } finally {
     await srv.close();
   }
@@ -337,6 +337,136 @@ test('reports a 502 and burns the code when the Brevo API rejects the email', as
       body: JSON.stringify({ name: 'Naina', email: 'naina@jainuniversity.ac.in' })
     });
     assert.equal(res.status, 502);
+  } finally {
+    console.error = originalError;
+    await srv.close();
+  }
+});
+
+test('uses the Resend HTTPS API when RESEND_API_KEY and RESEND_FROM are configured', async () => {
+  let captured = null;
+  let capturedCode = null;
+  const emailSender = createEmailSender({
+    env: {
+      RESEND_API_KEY: 're_test_key',
+      RESEND_FROM: 'CampusSwap <noreply@campusswap.example.com>'
+    },
+    createTransport: () => {
+      throw new Error('SMTP transport must not be used when RESEND_API_KEY is set');
+    },
+    fetch: async (url, init) => {
+      captured = { url, init, body: JSON.parse(init.body) };
+      return new Response(JSON.stringify({ id: 'resend-email-1' }), { status: 200 });
+    }
+  });
+
+  assert.equal(emailSender.getStatus().configured, true);
+
+  const srv = await startTestServer({
+    emailSender,
+    onCodeGenerated: (info) => {
+      capturedCode = info.code;
+    }
+  });
+  try {
+    const res = await fetch(`${srv.baseUrl}/api/auth/request`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Requested-With': 'CampusSwap'
+      },
+      body: JSON.stringify({ name: 'Naina', email: 'naina@jainuniversity.ac.in' })
+    });
+    assert.equal(res.status, 200);
+    const data = await res.json();
+    assert.equal(data.delivery, 'email');
+    assert.equal(data.code, undefined);
+    assert.equal(captured.url, 'https://api.resend.com/emails');
+    assert.equal(captured.init.headers.Authorization, 'Bearer re_test_key');
+    assert.equal(captured.body.from, 'CampusSwap <noreply@campusswap.example.com>');
+    assert.deepEqual(captured.body.to, ['naina@jainuniversity.ac.in']);
+    assert.match(captured.body.text, new RegExp(capturedCode));
+    assert.match(captured.body.html, new RegExp(capturedCode));
+    assert.match(captured.body.text, /10 minutes/);
+
+    // Code verifies once and cannot be reused
+    const verifyRes = await fetch(`${srv.baseUrl}/api/auth/verify`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Requested-With': 'CampusSwap'
+      },
+      body: JSON.stringify({ email: 'naina@jainuniversity.ac.in', code: capturedCode })
+    });
+    assert.equal(verifyRes.status, 200);
+
+    const replayRes = await fetch(`${srv.baseUrl}/api/auth/verify`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Requested-With': 'CampusSwap'
+      },
+      body: JSON.stringify({ email: 'naina@jainuniversity.ac.in', code: capturedCode })
+    });
+    assert.equal(replayRes.status, 400);
+  } finally {
+    await srv.close();
+  }
+});
+
+test('requires RESEND_FROM when RESEND_API_KEY is set and blocks unconfigured production OTP', async () => {
+  const sender = createEmailSender({
+    env: { RESEND_API_KEY: 're_test_key' }
+  });
+  assert.equal(sender.getStatus().configured, false);
+  assert.deepEqual(sender.getStatus().missing, ['RESEND_FROM']);
+
+  const prevNodeEnv = process.env.NODE_ENV;
+  process.env.NODE_ENV = 'production';
+  const srv = await startTestServer({ emailSender: sender });
+  try {
+    const res = await fetch(`${srv.baseUrl}/api/auth/request`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Requested-With': 'CampusSwap'
+      },
+      body: JSON.stringify({ name: 'Naina', email: 'naina@jainuniversity.ac.in' })
+    });
+    assert.equal(res.status, 503);
+    const activeCode = srv.db
+      .prepare('SELECT id FROM login_codes WHERE email = ? AND used = 0')
+      .get('naina@jainuniversity.ac.in');
+    assert.equal(activeCode, undefined);
+  } finally {
+    if (prevNodeEnv === undefined) {
+      delete process.env.NODE_ENV;
+    } else {
+      process.env.NODE_ENV = prevNodeEnv;
+    }
+    await srv.close();
+  }
+});
+
+test('reports a 502 and burns the code when the Resend API rejects the email', async () => {
+  const emailSender = createEmailSender({
+    env: { RESEND_API_KEY: 're_bad', RESEND_FROM: 'CampusSwap <noreply@example.com>' },
+    fetch: async () => new Response('{"message":"Invalid API key"}', { status: 401 })
+  });
+  const originalError = console.error;
+  console.error = () => {};
+  const srv = await startTestServer({ emailSender });
+  try {
+    const res = await fetch(`${srv.baseUrl}/api/auth/request`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'CampusSwap' },
+      body: JSON.stringify({ name: 'Naina', email: 'naina@jainuniversity.ac.in' })
+    });
+    assert.equal(res.status, 502);
+    const activeCode = srv.db
+      .prepare('SELECT id FROM login_codes WHERE email = ? AND used = 0')
+      .get('naina@jainuniversity.ac.in');
+    assert.equal(activeCode, undefined);
   } finally {
     console.error = originalError;
     await srv.close();

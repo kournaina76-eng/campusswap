@@ -171,7 +171,11 @@ if (require.main === module) {
   const server = app.listen(PORT, () => {
     console.log(`CampusSwap is running at http://localhost:${PORT}`);
     if (smtp.configured) {
-      console.log(`Email delivery: Nodemailer SMTP enabled (${smtp.host})`);
+      console.log(`Email delivery: ${smtp.provider} enabled (${smtp.host})`);
+    } else if (process.env.NODE_ENV === 'production') {
+      console.warn(
+        `Email delivery: NOT CONFIGURED (missing ${smtp.missing.join(', ')}) - OTP sign-in will return 503 until configured.`
+      );
     } else {
       console.log(
         `Email delivery: DEV MODE (missing ${smtp.missing.join(', ')}) - OTP codes will print here in the terminal.`
