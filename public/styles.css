@@ -127,7 +127,37 @@ main,
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 16px;
+}
+
+/* Header: never break a nav item across lines; give the bar a little more room than page content */
+.topbar-inner {
+  max-width: 1280px;
+}
+
+.nav-links a,
+.user-pill,
+.nav-actions .btn-sun,
+.nav-actions .btn-outline-light {
+  white-space: nowrap;
+}
+
+/* When the full header can't fit on one row, move the page links to their own scrollable row */
+@media (max-width: 1279px) {
+  .topbar-inner {
+    flex-wrap: wrap;
+    row-gap: 8px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+
+  .nav-links {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+  }
 }
 
 .nav-links a {
@@ -1155,6 +1185,10 @@ dialog::backdrop {
   gap: 10px;
 }
 
+.list-form[hidden] {
+  display: none;
+}
+
 .list-form label {
   display: grid;
   gap: 4px;
@@ -1922,6 +1956,7 @@ dialog::backdrop {
 
   .nav-actions {
     gap: 6px;
+    flex-wrap: wrap;
   }
 
   .btn-sun,
@@ -2080,6 +2115,11 @@ dialog::backdrop {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.profile-avatar-wrap img[hidden],
+.profile-avatar-initial[hidden] {
+  display: none;
 }
 
 .profile-avatar-initial {
